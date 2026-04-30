@@ -1,0 +1,18 @@
+body {
+  background: #f6f7fb;
+  color: #222;
+}
+.card-img-top {
+  height: 220px;
+  object-fit: cover;
+}
+.card:hover {
+  transform: translateY(-6px);
+  transition: transform .15s ease;
+}
+#favoritesList img {
+  width:48px; height:48px; object-fit:cover;
+}
+@media (max-width:576px){
+  .card-img-top{height:180px}
+}

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rick & Morty Explorer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fs-4" href="#">Rick & Morty Explorer</a>
+      <div class="d-flex align-items-center">
+        <button class="btn btn-outline-light me-2" id="favoritesBtn">
+          <i class="bi bi-star-fill text-warning"></i> Favoritos <span class="badge bg-warning text-dark ms-1" id="favCount">0</span>
+        </button>
+        <button class="btn btn-outline-secondary me-2" id="exportBtn">Exportar</button>
+        <button class="btn btn-outline-secondary me-2" id="importBtn">Importar</button>
+        <input type="file" id="importFile" accept="application/json" class="d-none" />
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="explore-tab" data-bs-toggle="tab" data-bs-target="#exploreTab" type="button" role="tab" aria-controls="exploreTab" aria-selected="true">Explorar</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="hangman-tab" data-bs-toggle="tab" data-bs-target="#hangmanTab" type="button" role="tab" aria-controls="hangmanTab" aria-selected="false">Ahorcado</button>
+      </li>
+    </ul>
+
+    <div class="tab-content mt-3">
+      <div class="tab-pane fade show active" id="exploreTab" role="tabpanel" aria-labelledby="explore-tab">
+        <div class="row mb-3 align-items-center">
+          <div class="col-md-6 mb-2 mb-md-0">
+            <input id="searchInput" class="form-control" placeholder="Buscar personaje por nombre..." />
+          </div>
+          <div class="col-md-6 d-flex gap-2">
+            <select id="statusFilter" class="form-select">
+              <option value="">Estado: todos</option>
+              <option value="alive">Alive</option>
+              <option value="dead">Dead</option>
+              <option value="unknown">Unknown</option>
+            </select>
+            <select id="genderFilter" class="form-select">
+              <option value="">Género: todos</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="genderless">Genderless</option>
+              <option value="unknown">Unknown</option>
+            </select>
+            <select id="sortSelect" class="form-select" style="max-width:200px;">
+              <option value="name-asc">Orden: Nombre A→Z</option>
+              <option value="name-desc">Orden: Nombre Z→A</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="characters" class="row g-3"></div>
+
+        <nav class="mt-4">
+          <ul class="pagination justify-content-center" id="pagination"></ul>
+        </nav>
+      </div>
+
+      <div class="tab-pane fade" id="hangmanTab" role="tabpanel" aria-labelledby="hangman-tab">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="mb-0">Ahorcado</h3>
+              <div>
+                <select id="hangmanDifficulty" class="form-select form-select-sm d-inline-block" style="width:auto;">
+                  <option value="easy">Fácil (10 intentos)</option>
+                  <option value="medium" selected>Medio (7 intentos)</option>
+                  <option value="hard">Difícil (5 intentos)</option>
+                </select>
+                <button id="hangmanNewBtn" class="btn btn-sm btn-primary ms-2">Nuevo juego</button>
+                <button id="hangmanHintBtn" class="btn btn-sm btn-outline-secondary ms-2">Pista</button>
+              </div>
+            </div>
+
+            <div class="text-center mb-3">
+              <pre id="hangmanFigure" class="mb-2 small text-muted" style="min-height:48px;"></pre>
+              <div id="hangmanWord" class="fs-3 fw-bold"></div>
+              <div class="small text-muted mt-1" id="hangmanAttempts">Intentos:</div>
+            </div>
+
+            <div id="hangmanKeyboard" class="d-flex flex-wrap gap-2 justify-content-center my-3"></div>
+
+            <div class="d-flex justify-content-between">
+              <div>Equivocaciones: <span id="hangmanWrong"></span></div>
+              <div>Récord: <span id="hangmanWins">0</span> victorias / <span id="hangmanLosses">0</span> derrotas</div>
+            </div>
+          </div>
+        </div>
+
+            <div class="modal fade" id="hangmanResultModal" tabindex="-1">
+             <div class="modal-dialog modal-md modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="hangmanResultTitle"></h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="hangmanResultBody"></div>
+                <div class="modal-footer">
+                  <button id="hangmanAddFavBtn" class="btn btn-sm btn-warning">Agregar a favoritos</button>
+                  <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+              </div>
+             </div>
+            </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal fade" id="detailModal" tabindex="-1">
+   <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detailTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <div class="modal fade" id="favoritesModal" tabindex="-1">
+   <div class="modal-dialog modal-md modal-dialog-end">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Favoritos</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0" id="favoritesList"></div>
+      <div class="modal-footer">
+        <button id="clearFavsBtn" class="btn btn-sm btn-danger">Limpiar favoritos</button>
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
